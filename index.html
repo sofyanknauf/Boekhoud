@@ -335,13 +335,16 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline-color:va
 .toast,.update{background:var(--mf-deep)}
 .login-card h1{color:var(--mf)}
 
-/* ===== effen groen ===== */
-.hero{background:#20482E!important;background-image:none!important;box-shadow:none}
+/* ===== effen groen: één kleur ===== */
+:root{--mf:#163823;--mf-deep:#163823;--mf-leaf:#163823;--accent:#163823;--pos:#163823;--blue:#163823;--mint:#163823}
+.hero{background:#163823!important;background-image:none!important;box-shadow:none}
 .hero::before,.hero::after{display:none!important}
 .hero .strip button{background:rgba(255,255,255,.12);box-shadow:none}
-.tabs{background:#20482E}
-.iconbtn.plus,.btn:not(.alt):not(.warn),.chip[aria-pressed="true"],.toast,.update{background:#20482E;box-shadow:none;color:#fff}
-.bigtitle small::before{background:#20482E;box-shadow:none}
+.tabs{background:#163823}
+.iconbtn.plus,.btn:not(.alt):not(.warn),.chip[aria-pressed="true"],.toast,.update{background:#163823;box-shadow:none;color:#fff}
+.bigtitle h1,.label button,.linkb,.outline,.btn.alt,.iconbtn{color:#163823}
+.bigtitle small::before{background:#163823;box-shadow:none}
+.bar{color:#163823}
 
 /* ===== SF Pro ===== */
 body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif}

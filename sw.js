@@ -1,6 +1,6 @@
 // Service worker: de app werkt ook zonder internet.
 // Verhoog VERSION bij elke nieuwe versie, dan krijgt de app een update-melding.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL = `shell-${VERSION}`;
 const CDN = `cdn-${VERSION}`;
 const APP_FILES = ['./', './index.html', './config.js', './manifest.webmanifest',
