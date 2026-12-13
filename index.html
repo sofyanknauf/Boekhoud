@@ -355,6 +355,11 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline-color:va
 /* ===== SF Pro ===== */
 body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif}
 .bigtitle h1,.hero .v{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em}
+/* ===== statuskleuren ===== */
+:root{--st-ok:#1FB954;--st-sent:#0A84FF;--st-late:#E5383B}
+.st.betaald,.st.geaccepteerd,.due.ok{color:var(--st-ok)!important;font-weight:700}
+.st.verstuurd{color:var(--st-sent)!important;font-weight:700}
+.st.late,.st.afgewezen,.due.late{color:var(--st-late)!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -1208,7 +1213,7 @@ function rekLastPaid(r){return rekTerms(r).map(t=>t.betaaldOp||'').sort().pop()|
 function rekRow(r){const nx=rekNext(r),tt=rekTerms(r),done=tt.filter(t=>t.betaald).length;
   const [c,l]=nx?dueLabel(nx.deadline):['',`Betaald ${nlDate(rekLastPaid(r)).slice(0,10)}`];
   const sub=[r.oms,tt.length>1?`termijn ${Math.min(done+1,tt.length)} van ${tt.length}`:''].filter(Boolean).join(' · ');
-  return `<button class="doc" data-rek="${r.id}"><span style="min-width:0"><div class="t">${esc(r.naam)}<span class="pill ${r.soort||'prive'}">${REK_SOORT[r.soort]||'Privé'}</span></div><div class="s">${esc(sub||'Geen omschrijving')}</div></span><span><div class="amt">${fm(nx?num(nx.bedrag):num(r.bedrag))}</div><div class="due ${nx?c:''}" style="${nx?'':'color:var(--pos)'}">${l}</div></span></button>`}
+  return `<button class="doc" data-rek="${r.id}"><span style="min-width:0"><div class="t">${esc(r.naam)}<span class="pill ${r.soort||'prive'}">${REK_SOORT[r.soort]||'Privé'}</span></div><div class="s">${esc(sub||'Geen omschrijving')}</div></span><span><div class="amt">${fm(nx?num(nx.bedrag):num(r.bedrag))}</div><div class="due ${nx?c:'ok'}">${l}</div></span></button>`}
 function sortRekOpen(a,b){return rekNext(a).deadline.localeCompare(rekNext(b).deadline)}
 function renderRek(){
   const open=S.rek.filter(r=>rekNext(r)),late=rekLate();
