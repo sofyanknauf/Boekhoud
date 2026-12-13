@@ -62,6 +62,15 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .segctl{display:inline-flex;background:var(--fill);border-radius:999px;padding:3px;margin:0 0 16px}
 .segctl button{border:0;background:transparent;padding:7px 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--soft)}
 .segctl button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(12,22,24,.12)}
+.segctl.three button{padding:7px 12px}
+.due{font-size:12px;text-align:right;margin-top:3px;color:var(--soft)}
+.due.late{color:var(--neg);font-weight:600}.due.soon{color:var(--warn);font-weight:600}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--fill);color:var(--soft);margin-left:7px;vertical-align:1px}
+.pill.belasting{background:var(--warn-soft);color:var(--warn)}.pill.zakelijk{background:var(--accent-soft);color:var(--accent)}
+.term{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:15px}.term+.term{border-top:1px solid var(--sep)}
+.term input{width:22px;height:22px;accent-color:var(--pos);flex:none}.term .tl{flex:1}.term .tl small{display:block;font-size:12.5px}
+.term.paid .tl{color:var(--faint);text-decoration:line-through}
+.copy{border:0;background:var(--fill);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;margin-left:8px}
 /* structure */
 .label{color:var(--soft);font-size:13px;margin:26px 4px 9px;display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.01em}
 .label button{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;padding:0}
@@ -308,6 +317,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px soli
       </div>
     </div>
     <div id="notesWrap"></div>
+    <div id="rekHome"></div>
     <div class="label">Laatste transacties<button data-go="transacties">Alles</button></div>
     <div class="card rows" id="lastTx"></div>
     <div class="aside">
@@ -361,7 +371,7 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px soli
 
   <!-- UITGAVEN -->
   <section class="view" id="v-uitgaven">
-    <div class="segctl" role="group" aria-label="Soort"><button data-go="uitgaven" aria-pressed="true">Uitgaven</button><button data-go="investeringen" aria-pressed="false">Investeringen</button></div>
+    <div class="segctl three" role="group" aria-label="Soort"><button data-go="uitgaven" aria-pressed="true">Uitgaven</button><button data-go="investeringen" aria-pressed="false">Investeringen</button><button data-go="rekeningen" aria-pressed="false">Rekeningen</button></div>
     <p class="summary" id="uitSum"></p>
     <div class="chips" id="uitChips">
       <button class="chip" data-f="all" aria-pressed="true">Alles</button>
@@ -373,9 +383,22 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px soli
 
   <!-- INVESTERINGEN -->
   <section class="view" id="v-investeringen">
-    <div class="segctl" role="group" aria-label="Soort"><button data-go="uitgaven" aria-pressed="false">Uitgaven</button><button data-go="investeringen" aria-pressed="true">Investeringen</button></div>
+    <div class="segctl three" role="group" aria-label="Soort"><button data-go="uitgaven" aria-pressed="false">Uitgaven</button><button data-go="investeringen" aria-pressed="true">Investeringen</button><button data-go="rekeningen" aria-pressed="false">Rekeningen</button></div>
     <p class="summary" id="ivSum"></p>
     <div id="ivList"></div>
+  </section>
+
+  <!-- REKENINGEN -->
+  <section class="view" id="v-rekeningen">
+    <div class="segctl three" role="group" aria-label="Soort"><button data-go="uitgaven" aria-pressed="false">Uitgaven</button><button data-go="investeringen" aria-pressed="false">Investeringen</button><button data-go="rekeningen" aria-pressed="true">Rekeningen</button></div>
+    <p class="summary" id="rekSum"></p>
+    <div class="chips" id="rekChips">
+      <button class="chip" data-f="open" aria-pressed="true">Te betalen</button>
+      <button class="chip" data-f="laat">Te laat</button>
+      <button class="chip" data-f="betaald">Betaald</button>
+      <button class="chip" data-f="all">Alles</button>
+    </div>
+    <div id="rekList"></div>
   </section>
 
   <!-- OFFERTES -->
@@ -424,18 +447,18 @@ const splitCats=(t,d)=>{const l=String(t||'').split('\n').map(x=>x.trim()).filte
 const CATS=k=>k==='in'?splitCats(S.settings.catIn,DEF_IN):splitCats(S.settings.catUit,DEF_UIT);
 const PRIVE=['Privé-storting','Privé-opname'];
 const DEF={naam:'Monfils Noordwijk',adres:'',plaats:'Noordwijk',tel:'',mail:'',web:'monfilsnoordwijk.nl',kvk:'',btwnr:'',iban:'',res:'25',qr:'ja',kor:'nee',startNr:'25',zelfst:'1200',loon:'',loonheffing:'',voorlopig:'',starters:'nee',mkb:'12.7',urennorm:'1225',catIn:DEF_IN.join('\n'),catUit:DEF_UIT.join('\n')};
-const S={settings:{...DEF},tx:[],inv:[],off:[],klant:[],invest:[],uren:[],year:new Date().getFullYear(),tab:'home',txF:'all',invF:'all',uitF:'all',q:'',invQ:''};
+const S={settings:{...DEF},tx:[],inv:[],off:[],klant:[],invest:[],uren:[],rek:[],year:new Date().getFullYear(),tab:'home',txF:'all',invF:'all',uitF:'all',rekF:'open',q:'',invQ:''};
 
 /* ---------------- storage ---------------- */
 let sb=null,me=null,assets=null,chan=null;
-const downloads={async save({filename,data}){const type=/\.json$/i.test(filename)?'application/json':/\.csv$/i.test(filename)?'text/csv;charset=utf-8':'application/octet-stream';
+const downloads={async save({filename,data}){const type=/\.json$/i.test(filename)?'application/json':/\.csv$/i.test(filename)?'text/csv;charset=utf-8':/\.ics$/i.test(filename)?'text/calendar;charset=utf-8':'application/octet-stream';
   const blob=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
 const LS='monfils-boekhouding-v1';
-function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.settings={...DEF,...(j.settings||{})};S.tx=j.tx||[];S.inv=(j.inv||[]).map(normInv);S.off=j.off||[];S.klant=j.klant||[];S.invest=j.invest||[];S.uren=j.uren||[]}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,tx:S.tx,inv:S.inv,off:S.off,klant:S.klant,invest:S.invest,uren:S.uren}))}catch(e){}}
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.settings={...DEF,...(j.settings||{})};S.tx=j.tx||[];S.inv=(j.inv||[]).map(normInv);S.off=j.off||[];S.klant=j.klant||[];S.invest=j.invest||[];S.uren=j.uren||[];S.rek=j.rek||[]}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({settings:S.settings,tx:S.tx,inv:S.inv,off:S.off,klant:S.klant,invest:S.invest,uren:S.uren,rek:S.rek}))}catch(e){}}
 function normInv(f){return f.status==='open'?{...f,status:'verstuurd'}:f}
 function localPut(arr,o){const i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o)}
-const KINDS=['tx','inv','off','klant','invest','uren'];
+const KINDS=['tx','inv','off','klant','invest','uren','rek'];
 const OB='boekhouding-outbox';
 const outbox={get(){try{return JSON.parse(localStorage.getItem(OB)||'[]')}catch(e){return[]}},set(a){try{localStorage.setItem(OB,JSON.stringify(a))}catch(e){}},
   add(x){const a=outbox.get().filter(y=>!(y.kind===x.kind&&y.id===x.id));a.push(x);outbox.set(a)}};
@@ -475,8 +498,8 @@ async function connect(){
 async function loadAll(){setSync('Laden…');if(!navigator.onLine){setSync('Offline');render();return}await flushOutbox();
   const rows=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('records').select('kind,id,data').order('kind').order('id').range(from,from+999);
     if(error){setSync('Laden lukte niet');toast('Je gegevens konden niet geladen worden');return}rows.push(...data);if(data.length<1000)break}
-  if(!rows.length&&(S.tx.length||S.inv.length||S.klant.length||S.uren.length)){await pushLocal();return loadAll()}
-  const next={settings:{...DEF},tx:[],inv:[],off:[],klant:[],invest:[],uren:[]};
+  if(!rows.length&&(S.tx.length||S.inv.length||S.klant.length||S.uren.length||S.rek.length)){await pushLocal();return loadAll()}
+  const next={settings:{...DEF},tx:[],inv:[],off:[],klant:[],invest:[],uren:[],rek:[]};
   for(const r of rows){if(r.kind==='settings')next.settings={...DEF,...r.data};else if(next[r.kind])next[r.kind].push(r.kind==='inv'?normInv(r.data):r.data)}
   Object.assign(S,next);lsSave();render();setSync('Opgeslagen in je account');subscribe();shortcut()}
 async function pushLocal(){const rows=[];for(const k of KINDS)for(const o of S[k])rows.push({user_id:me.id,kind:k,id:o.id,data:o});
@@ -543,10 +566,13 @@ function nextOffNr(y){let max=0;for(const o of S.off){if(o.nummer&&o.nummer.star
 /* ---------------- render ---------------- */
 function render(){
   $('#bizName').textContent=S.settings.naam||'Mijn bedrijf';
-  renderHome();renderTx();renderInv();renderUit();renderOff();renderKlanten();renderInvest();renderUren();
+  renderHome();renderTx();renderInv();renderUit();renderOff();renderKlanten();renderInvest();renderUren();renderRek();
 }
 function notifications(){
   const n=[],s=S.settings;
+  const rl=rekLate();if(rl.length)n.push({k:'warn',t:`${rl.length} ${rl.length===1?'rekening is':'rekeningen zijn'} te laat (${fm(rl.reduce((a,r)=>a+num(rekNext(r).bedrag),0))})`,b:'Bekijken',a:()=>{S.rekF='laat';go('rekeningen')}});
+  const rs=S.rek.filter(r=>{const x=rekNext(r);return x&&daysTo(x.deadline)>=0&&daysTo(x.deadline)<=7});
+  if(rs.length)n.push({k:'info',t:`${rs.length} ${rs.length===1?'rekening moet':'rekeningen moeten'} binnen 7 dagen betaald zijn (${fm(rs.reduce((a,r)=>a+num(rekNext(r).bedrag),0))})`,b:'Bekijken',a:()=>{S.rekF='open';go('rekeningen')}});
   const nobon=S.tx.filter(t=>t.type==='uit'&&!t.bon&&!PRIVE.includes(t.cat)).length;
   if(nobon)n.push({k:'warn',t:`We hebben nog een bonnetje nodig bij ${nobon} ${nobon===1?'uitgave':'uitgaven'}`,b:'Koppelen',a:()=>{S.uitF='nobon';go('uitgaven')}});
   const late=openInv().filter(f=>f.verval&&f.verval<today());
@@ -567,6 +593,7 @@ function renderHome(){
   $('#notesWrap').innerHTML=n.length?`<div class="label" style="margin-top:0">Meldingen${n.length>1?`<button id="moreNotes">${showAllNotes?'Minder':(n.length-1)+' meer'}</button>`:''}</div><div class="notes">${shown.map((x,i)=>`<div class="card note"><span class="ic ${x.k}">${icon[x.k]}</span><p>${esc(x.t)}</p><button class="outline" data-note="${i}">${x.b}</button></div>`).join('')}</div>`:'';
   $$('#notesWrap [data-note]').forEach(bt=>bt.onclick=()=>shown[+bt.dataset.note].a());
   const mn=$('#moreNotes');if(mn)mn.onclick=()=>{showAllNotes=!showAllNotes;renderHome()};
+  renderRekHome();
   const last=[...S.tx].sort(sortTx).slice(0,4);
   $('#lastTx').innerHTML=last.length?last.map(txRow).join(''):`<div class="empty">Nog geen transacties. Tik op + om je eerste boeking te maken.</div>`;
   const F=figures(inYear),c=curQ(),FQ=figures(d=>yearOf(d)===c.y&&qOf(d)===c.q);
@@ -1107,6 +1134,118 @@ function openDebiteuren(){
   ${groups.map((g,i)=>g.length?`<div class="label">${namen[i]} · ${fm(g.reduce((a,f)=>a+docTotals(f).inc,0))}</div><div class="card list">${g.sort((a,b)=>a.verval.localeCompare(b.verval)).map(f=>`<button class="doc" data-inv="${f.id}"><span><div class="t">${esc(f.klant.naam)}</div><div class="s">${esc(f.nummer||'concept')} · verviel ${nlDate(f.verval)}</div></span><span class="amt">${fm(docTotals(f).inc)}</span></button>`).join('')}</div>`:'').join('')}
   ${open.length?'':'<div class="empty card">Alles is betaald.</div>'}`)}
 
+/* ---------- rekeningen met deadlines ---------- */
+const REK_SOORT={prive:'Privé',zakelijk:'Zakelijk',belasting:'Belasting'};
+const rekTerms=r=>(r.termijnen&&r.termijnen.length)?r.termijnen:[{bedrag:num(r.bedrag),deadline:r.deadline,betaald:r.status==='betaald',betaaldOp:r.betaaldOp||null}];
+const rekNext=r=>rekTerms(r).filter(t=>!t.betaald).sort((a,b)=>a.deadline.localeCompare(b.deadline))[0]||null;
+const rekOpen=r=>rekTerms(r).filter(t=>!t.betaald).reduce((a,t)=>a+num(t.bedrag),0);
+const daysTo=d=>Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
+const rekLate=()=>S.rek.filter(r=>{const x=rekNext(r);return x&&daysTo(x.deadline)<0});
+function dueLabel(d){const n=daysTo(d);if(n<0)return['late',`${-n} ${n===-1?'dag':'dagen'} te laat`];if(n===0)return['soon','Vandaag betalen'];if(n===1)return['soon','Morgen'];if(n<=7)return['soon',`Over ${n} dagen`];return['',`Uiterlijk ${nlDate(d)}`]}
+function rekLastPaid(r){return rekTerms(r).map(t=>t.betaaldOp||'').sort().pop()||r.created||''}
+function rekRow(r){const nx=rekNext(r),tt=rekTerms(r),done=tt.filter(t=>t.betaald).length;
+  const [c,l]=nx?dueLabel(nx.deadline):['',`Betaald ${nlDate(rekLastPaid(r)).slice(0,10)}`];
+  const sub=[r.oms,tt.length>1?`termijn ${Math.min(done+1,tt.length)} van ${tt.length}`:''].filter(Boolean).join(' · ');
+  return `<button class="doc" data-rek="${r.id}"><span style="min-width:0"><div class="t">${esc(r.naam)}<span class="pill ${r.soort||'prive'}">${REK_SOORT[r.soort]||'Privé'}</span></div><div class="s">${esc(sub||'Geen omschrijving')}</div></span><span><div class="amt">${fm(nx?num(nx.bedrag):num(r.bedrag))}</div><div class="due ${nx?c:''}" style="${nx?'':'color:var(--pos)'}">${l}</div></span></button>`}
+function sortRekOpen(a,b){return rekNext(a).deadline.localeCompare(rekNext(b).deadline)}
+function renderRek(){
+  const open=S.rek.filter(r=>rekNext(r)),late=rekLate();
+  const tot=open.reduce((a,r)=>a+rekOpen(r),0),maand=open.reduce((a,r)=>a+rekTerms(r).filter(t=>!t.betaald&&daysTo(t.deadline)<=31).reduce((x,t)=>x+num(t.bedrag),0),0);
+  $('#rekSum').innerHTML=S.rek.length?`Nog te betalen <b>${fm(tot)}</b> · komende 31 dagen <b>${fm(maand)}</b>${late.length?` · <b style="color:var(--neg)">${late.length} te laat</b>`:''}${open.length?` · <button class="linkb" id="rekIcs">in agenda zetten</button>`:''}`:'Zet hier je rekeningen met een deadline, zakelijk en privé. Dan zie je op tijd wat er betaald moet worden.';
+  const ic=$('#rekIcs');if(ic)ic.onclick=()=>rekIcs(open);
+  let l;if(S.rekF==='open')l=open.sort(sortRekOpen);else if(S.rekF==='laat')l=late.sort(sortRekOpen);
+  else if(S.rekF==='betaald')l=S.rek.filter(r=>!rekNext(r)).sort((a,b)=>rekLastPaid(b).localeCompare(rekLastPaid(a)));
+  else l=[...open.sort(sortRekOpen),...S.rek.filter(r=>!rekNext(r)).sort((a,b)=>rekLastPaid(b).localeCompare(rekLastPaid(a)))];
+  $$('#rekChips .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.rekF)));
+  $('#rekList').innerHTML=l.length?`<div class="card list" style="margin-top:10px">${l.map(rekRow).join('')}</div>`:`<div class="empty card" style="margin-top:14px">${!S.rek.length?'Nog geen rekeningen. Tik op <b>Rekening toevoegen</b> en vul in aan wie, hoeveel en voor wanneer.':S.rekF==='laat'?'Niets te laat. Goed bezig.':S.rekF==='open'?'Alles is betaald.':'Nog niets betaald.'}</div>`;
+  $('#rekList').insertAdjacentHTML('beforeend',`<div class="btnrow"><button class="btn" id="rekAdd">Rekening toevoegen</button></div>`);
+  $('#rekAdd').onclick=()=>openRek();
+}
+function renderRekHome(){const el=$('#rekHome');if(!el)return;const open=S.rek.filter(r=>rekNext(r)).sort(sortRekOpen);
+  if(!open.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="label">Rekeningen · ${fm(open.reduce((a,r)=>a+rekOpen(r),0))} open<button data-go="rekeningen">Alles</button></div><div class="card list">${open.slice(0,3).map(rekRow).join('')}</div>`}
+function makeTerms(totaal,aantal,eerste){const n=Math.max(1,Math.min(60,aantal|0)),per=Math.floor(totaal/n*100)/100,out=[];
+  const st=new Date(eerste+'T12:00:00'),day=st.getDate();
+  for(let i=0;i<n;i++){const d=new Date(st.getFullYear(),st.getMonth()+i,1,12);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+    out.push({bedrag:i===n-1?r2(totaal-per*(n-1)):per,deadline:iso(d),betaald:false,betaaldOp:null})}
+  return out}
+function openRek(r){const edit=!!r;r=r||{soort:'prive',deadline:addDays(today(),14),regeling:false,aantal:3};let soort=r.soort||'prive';
+  openSheet(edit?'Rekening wijzigen':'Nieuwe rekening',`<form id="rkF" autocomplete="off">
+    <div class="seg">${Object.entries(REK_SOORT).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${soort===k}">${v}</button>`).join('')}</div>
+    <div class="grid2">
+      <label class="f full">Aan wie<input name="naam" required value="${esc(r.naam||'')}" placeholder="FBTO, Infomedics, Belastingdienst…" list="rkNames"></label>
+      <datalist id="rkNames">${[...new Set(S.rek.map(x=>x.naam))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <label class="f full">Waarvoor<input name="oms" value="${esc(r.oms||'')}" placeholder="Zorgverzekering, tandarts, aanslag 2024…"></label>
+      <label class="f">Bedrag<input name="bedrag" inputmode="decimal" required value="${r.bedrag??''}" placeholder="0,00"></label>
+      <label class="f">Uiterlijk betalen<input type="date" name="deadline" required value="${r.deadline||''}"></label>
+      <label class="f full">Betalingskenmerk<input name="kenmerk" value="${esc(r.kenmerk||'')}" placeholder="optioneel"></label>
+      <label class="f full">Rekeningnummer (IBAN) ontvanger<input name="iban" value="${esc(r.iban||'')}" placeholder="optioneel"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="regeling" ${r.regeling?'checked':''}>Betalingsregeling: in termijnen betalen</label>
+    <div class="grid2" id="rkReg" style="margin-top:10px" ${r.regeling?'':'hidden'}>
+      <label class="f">Aantal termijnen<input name="aantal" inputmode="numeric" value="${r.aantal||3}"></label>
+      <label class="f">Per maand<input name="per" readonly tabindex="-1" style="background:var(--fill)"></label>
+      <p class="fine full" style="margin:0 4px">De eerste termijn is op de datum hierboven, daarna elke maand op dezelfde dag.</p>
+    </div>
+    <label class="f" style="margin-top:12px">Notitie<textarea name="notitie" rows="2" placeholder="Bijv. afspraak gemaakt met de klantenservice">${esc(r.notitie||'')}</textarea></label>
+    <div class="btnrow"><button class="btn" type="submit">${edit?'Wijziging opslaan':'Opslaan'}</button>${edit?'<button class="btn warn" type="button" id="rkDel">Verwijderen</button>':''}</div>
+  </form>`,()=>{const F=$('#rkF');
+    $$('#rkF .seg button').forEach(b=>b.onclick=()=>{soort=b.dataset.s;$$('#rkF .seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+    const per=()=>{const n=Math.max(1,parseInt(F.elements.aantal.value)||1);F.elements.per.value=num(F.elements.bedrag.value)>0?fm(num(F.elements.bedrag.value)/n):''};
+    F.elements.regeling.onchange=()=>{$('#rkReg').hidden=!F.elements.regeling.checked;per()};F.elements.aantal.oninput=per;F.elements.bedrag.oninput=per;per();
+    F.onsubmit=async e=>{e.preventDefault();const b=r2(num(F.elements.bedrag.value));if(!(b>0)){toast('Vul een bedrag groter dan 0 in');return}
+      const dl=F.elements.deadline.value,reg=F.elements.regeling.checked,n=Math.max(2,Math.min(60,parseInt(F.elements.aantal.value)||2));
+      const o={...r,id:r.id||newId(),soort,naam:F.elements.naam.value.trim(),oms:F.elements.oms.value.trim(),bedrag:b,deadline:dl,kenmerk:F.elements.kenmerk.value.trim(),iban:F.elements.iban.value.trim().toUpperCase(),notitie:F.elements.notitie.value.trim(),regeling:reg,aantal:reg?n:1,created:r.created||new Date().toISOString()};
+      if(reg){const same=r.regeling&&r.aantal===n&&num(r.bedrag)===b&&r.deadline===dl&&r.termijnen&&r.termijnen.length===n;
+        if(!same){const old=r.termijnen||[];o.termijnen=makeTerms(b,n,dl).map((t,i)=>old[i]&&old[i].betaald?{...t,betaald:true,betaaldOp:old[i].betaaldOp}:t)}}
+      else{o.termijnen=[];if(r.regeling)o.status='open'}
+      o.status=rekNext(o)?'open':'betaald';
+      if(await safe(store.put('rek',o),edit?'Wijziging opgeslagen':'Rekening opgeslagen'))openRekDetail(o)};
+    const d=$('#rkDel');if(d)d.onclick=async()=>{if(!confirm(`Rekening van ${r.naam} verwijderen?`))return;if(await safe(store.del('rek',r.id),'Verwijderd'))closeSheet()};
+  })}
+async function rekSetPaid(r,idx,paid){const tt=rekTerms(r).map(t=>({...t}));
+  const set=i=>{tt[i].betaald=paid;tt[i].betaaldOp=paid?today():null};
+  if(idx==null)tt.forEach((_,i)=>set(i));else set(idx);
+  const o={...r};if(r.termijnen&&r.termijnen.length)o.termijnen=tt;else{o.betaaldOp=tt[0].betaaldOp}
+  o.status=tt.every(t=>t.betaald)?'betaald':'open';
+  if(await safe(store.put('rek',o),o.status==='betaald'?`${r.naam} is helemaal betaald`:paid?'Termijn op betaald gezet':'Op niet betaald gezet')){if(o.status==='betaald'&&paid)confetti();openRekDetail(o)}}
+function openRekDetail(r){const tt=rekTerms(r),nx=rekNext(r),open=rekOpen(r),multi=tt.length>1;
+  let top='';if(nx){const n=daysTo(nx.deadline);if(n<0)top=`<div class="banner amber">${IC.warn}<span><b>${-n} ${n===-1?'dag':'dagen'} te laat.</b> Betaal zo snel mogelijk of bel ${esc(r.naam)} voor uitstel of een regeling.</span></div>`;
+    else if(n<=7)top=`<div class="banner amber">${IC.warn}<span>${multi?'Volgende termijn':'Betalen'} uiterlijk <b>${nlDate(nx.deadline)}</b> (${n===0?'vandaag':n===1?'morgen':'over '+n+' dagen'}).</span></div>`}
+  else top=`<div class="banner ok">${IC.hand}<span>Helemaal betaald${rekLastPaid(r)?` op <b>${nlDate(rekLastPaid(r).slice(0,10))}</b>`:''}.</span></div>`;
+  openSheet(r.naam,`${top}<div class="detail">
+    ${r.oms?`<div class="r"><span>Waarvoor</span><span style="text-align:right">${esc(r.oms)}</span></div>`:''}
+    <div class="r"><span>Soort</span><span>${REK_SOORT[r.soort]||'Privé'}</span></div>
+    <div class="r"><span>Totaal</span><span>${fm(r.bedrag)}</span></div>
+    <div class="r" style="font-weight:600"><span style="color:var(--ink)">Nog te betalen</span><span style="color:${open?'var(--neg)':'var(--pos)'}">${fm(open)}</span></div>
+    ${!multi?`<div class="r"><span>Uiterlijk</span><span>${nlDate(r.deadline)}</span></div>`:''}
+    ${r.kenmerk?`<div class="r"><span>Kenmerk</span><span>${esc(r.kenmerk)}<button class="copy" data-copy="${esc(r.kenmerk)}">Kopieer</button></span></div>`:''}
+    ${r.iban?`<div class="r"><span>IBAN</span><span>${esc(r.iban)}<button class="copy" data-copy="${esc(r.iban.replace(/\s/g,''))}">Kopieer</button></span></div>`:''}
+    ${r.notitie?`<div class="fine" style="margin:8px 0 6px">${esc(r.notitie)}</div>`:''}</div>
+  ${multi?`<div class="label">Termijnen · ${tt.filter(t=>t.betaald).length} van ${tt.length} betaald</div><div class="detail">${tt.map((t,i)=>{let [c,l]=t.betaald?['',`betaald ${nlDate(t.betaaldOp||'')}`]:dueLabel(t.deadline);if(!t.betaald&&!c)l='';return `<label class="term ${t.betaald?'paid':''}"><input type="checkbox" data-t="${i}" ${t.betaald?'checked':''}><span class="tl">${nlDate(t.deadline)}<small class="due ${c}" style="text-align:left">${l}</small></span><span style="font-weight:600">${fm(t.bedrag)}</span></label>`}).join('')}</div>`:''}
+  <div class="btnrow">${nx?`<button class="btn" id="rkPay">${multi?'Alles betaald':'Betaald'}</button>`:`<button class="btn alt" id="rkUnpay">Toch niet betaald</button>`}<button class="btn alt" id="rkEdit">Wijzigen</button>${nx?`<button class="btn alt" id="rkCal">In agenda</button>`:''}</div>
+  ${r.soort==='zakelijk'?`<p class="fine">Zakelijke rekening? Boek hem na het betalen ook als uitgave, dan telt hij mee voor je winst en btw. <button class="linkb" id="rkTx">Uitgave boeken</button></p>`:''}
+  ${r.soort==='belasting'?'<p class="fine">Lukt betalen niet op tijd? Vraag bij de Belastingdienst een betalingsregeling aan, dan voorkom je een aanmaning en extra kosten.</p>':''}`,()=>{
+    $$('#shBody [data-t]').forEach(c=>c.onchange=()=>rekSetPaid(r,+c.dataset.t,c.checked));
+    $$('#shBody [data-copy]').forEach(b=>b.onclick=async e=>{e.preventDefault();try{await navigator.clipboard.writeText(b.dataset.copy);toast('Gekopieerd')}catch(err){toast(b.dataset.copy)}});
+    const p=$('#rkPay');if(p)p.onclick=()=>rekSetPaid(r,null,true);
+    const u=$('#rkUnpay');if(u)u.onclick=()=>rekSetPaid(r,null,false);
+    $('#rkEdit').onclick=()=>openRek(r);
+    const c=$('#rkCal');if(c)c.onclick=()=>rekIcs([r]);
+    const t=$('#rkTx');if(t)t.onclick=()=>openTx(null,'uit');
+  })}
+async function rekIcs(list){const esc2=v=>String(v||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),ymd=d=>d.replace(/-/g,'');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',ev=[];
+  for(const r of list)rekTerms(r).forEach((t,i)=>{if(t.betaald)return;const multi=rekTerms(r).length>1;
+    ev.push(['BEGIN:VEVENT',`UID:${r.id}-${i}@boekhouding`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(t.deadline)}`,`DTEND;VALUE=DATE:${ymd(addDays(t.deadline,1))}`,
+      `SUMMARY:${esc2(`Betalen: ${r.naam} ${fm(t.bedrag)}${multi?` (termijn ${i+1}/${rekTerms(r).length})`:''}`)}`,
+      `DESCRIPTION:${esc2([r.oms,r.kenmerk&&'Kenmerk: '+r.kenmerk,r.iban&&'IBAN: '+r.iban].filter(Boolean).join('\n'))}`,
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2('Morgen betalen: '+r.naam)}`,'TRIGGER:-PT15H','END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2('Vandaag betalen: '+r.naam)}`,'TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n'))});
+  if(!ev.length){toast('Niets meer te betalen');return}
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Boekhouding//Rekeningen//NL','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  try{await downloads.save({filename:list.length===1?`Betalen ${list[0].naam}.ics`:'Rekeningen.ics',data});toast('Open het bestand om de deadlines in je agenda te zetten')}catch(e){toast('Opslaan lukte niet')}}
+
 /* ---------- jaarafsluiting en back-up ---------- */
 function openJaar(){const y=S.year,F=figures(d=>yearOf(d)===y),t=taxEstimate(y);
   const afs=afschrijvingIn(d=>yearOf(d)===y),inv=S.invest.filter(i=>yearOf(i.datum)===y).reduce((a,i)=>a+num(i.bedrag)-investBtw(i),0);
@@ -1128,15 +1267,15 @@ function openJaar(){const y=S.year,F=figures(d=>yearOf(d)===y),t=taxEstimate(y);
   <div class="btnrow"><label class="btn alt" style="text-align:center;cursor:pointer">Back-up terugzetten<input type="file" id="jRest" accept=".json,application/json" hidden></label></div>
   <p class="fine">Bewaar je administratie 7 jaar. Maak minstens één keer per jaar een back-up en zet die ergens veilig neer.</p>`,()=>{
     $('#jCsv').onclick=exportCsv;
-    $('#jBack').onclick=async()=>{const data=JSON.stringify({versie:1,gemaakt:new Date().toISOString(),settings:S.settings,tx:S.tx,facturen:S.inv,offertes:S.off,klanten:S.klant,investeringen:S.invest,uren:S.uren},null,1);
+    $('#jBack').onclick=async()=>{const data=JSON.stringify({versie:1,gemaakt:new Date().toISOString(),settings:S.settings,tx:S.tx,facturen:S.inv,offertes:S.off,klanten:S.klant,investeringen:S.invest,uren:S.uren,rekeningen:S.rek},null,1);
       if(!downloads){toast('Opslaan werkt in de gepubliceerde app');return}
       try{await downloads.save({filename:`Backup boekhouding ${new Date().toISOString().slice(0,10)}.json`,data});toast('Back-up opgeslagen')}catch(e){if(e.code!=='declined')toast('Opslaan lukte niet')}};
     $('#jRest').onchange=async e=>{const f=e.target.files[0];if(!f)return;
       let j;try{j=JSON.parse(await f.text())}catch(err){toast('Dit is geen geldige back-up');return}
       if(!j||!Array.isArray(j.tx)){toast('Dit is geen geldige back-up');return}
-      const n=(j.tx||[]).length+(j.facturen||[]).length+(j.offertes||[]).length+(j.klanten||[]).length+(j.investeringen||[]).length+(j.uren||[]).length;
+      const n=(j.tx||[]).length+(j.facturen||[]).length+(j.offertes||[]).length+(j.klanten||[]).length+(j.investeringen||[]).length+(j.uren||[]).length+(j.rekeningen||[]).length;
       if(!confirm(`${n} regels terugzetten? Bestaande gegevens met hetzelfde kenmerk worden overschreven.`))return;
-      for(const [kind,arr] of [['tx',j.tx],['inv',j.facturen],['off',j.offertes],['klant',j.klanten],['invest',j.investeringen],['uren',j.uren]])
+      for(const [kind,arr] of [['tx',j.tx],['inv',j.facturen],['off',j.offertes],['klant',j.klanten],['invest',j.investeringen],['uren',j.uren],['rek',j.rekeningen]])
         for(const it of arr||[])if(it&&it.id)await safe(store.put(kind,it));
       if(j.settings)await safe(store.settings({...DEF,...j.settings}));
       toast('Back-up teruggezet');closeSheet()};
@@ -1281,13 +1420,14 @@ function openNewMenu(){const ic=(c,p)=>`<span class="ic ${c}" style="background:
     <button data-n="off">${ic('g','M6 3h9l4 4v14H6zM9 12h6M9 16h4')}Offerte</button>
     <button data-n="klant">${ic('g','M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z')}Klant</button>
     <button data-n="uren">${ic('g','M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z')}Uren schrijven</button>
+    <button data-n="rek">${ic('r','M8 2v4M16 2v4M3 9h18M5 5h14v16H5zM12 13v4')}Rekening met deadline</button>
     <button data-n="invest">${ic('r','M3 17l6-6 4 4 7-7M14 8h6v6')}Investering (afschrijven)</button>
     <button data-n="bank">${ic('g','M3 10h18M5 10v8M19 10v8M3 20h18M12 3l9 5H3z')}Bankafschrift importeren</button></div>`,()=>{
-    $$('#shBody [data-n]').forEach(b=>b.onclick=()=>{const k=b.dataset.n;if(k==='in'||k==='uit')openTx(null,k);else if(k==='klant')openKlant();else if(k==='bank')openImport();else if(k==='invest')openInvest();else if(k==='uren')openUren();else openEditor(k)})})}
+    $$('#shBody [data-n]').forEach(b=>b.onclick=()=>{const k=b.dataset.n;if(k==='in'||k==='uit')openTx(null,k);else if(k==='klant')openKlant();else if(k==='bank')openImport();else if(k==='invest')openInvest();else if(k==='rek')openRek();else if(k==='uren')openUren();else openEditor(k)})})}
 
 /* ---------- navigation ---------- */
-const TITLES={home:'Overzicht',transacties:'Transacties',facturen:'Facturen',offertes:'Offertes',uitgaven:'Uitgaven',investeringen:'Investeringen',klanten:'Klanten',uren:'Uren'};
-function go(tab){S.tab=tab;const tb=tab==='offertes'?'facturen':tab==='investeringen'?'uitgaven':tab==='uren'?'transacties':tab;$$('.tabs button').forEach(b=>{if(b.dataset.tab===tb)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#bigTitle').textContent=TITLES[tab];$('#miniTitle').textContent=TITLES[tab];
+const TITLES={home:'Overzicht',transacties:'Transacties',facturen:'Facturen',offertes:'Offertes',uitgaven:'Uitgaven',investeringen:'Investeringen',klanten:'Klanten',uren:'Uren',rekeningen:'Rekeningen'};
+function go(tab){S.tab=tab;const tb=tab==='offertes'?'facturen':(tab==='investeringen'||tab==='rekeningen')?'uitgaven':tab==='uren'?'transacties':tab;$$('.tabs button').forEach(b=>{if(b.dataset.tab===tb)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#bigTitle').textContent=TITLES[tab];$('#miniTitle').textContent=TITLES[tab];
   $$('section.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+tab));closeSheet();render();window.scrollTo(0,0);moveInd();
 }
 $$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
@@ -1298,10 +1438,12 @@ document.addEventListener('click',e=>{
   const kl=e.target.closest('[data-klant]');if(kl){const k=S.klant.find(x=>x.id===kl.dataset.klant);if(k)openKlantDetail(k);return}
   const ur=e.target.closest('[data-uren]');if(ur){const u=S.uren.find(x=>x.id===ur.dataset.uren);if(u)openUren(u);return}
   const ivv=e.target.closest('[data-invest]');if(ivv){const i=S.invest.find(x=>x.id===ivv.dataset.invest);if(i)openInvest(i);return}
+  const rk=e.target.closest('[data-rek]');if(rk){const r=S.rek.find(x=>x.id===rk.dataset.rek);if(r)openRekDetail(r);return}
   const of=e.target.closest('[data-off]');if(of){const o=S.off.find(x=>x.id===of.dataset.off);if(o)(o.status==='concept'?openEditor('off',o):openOffDetail(o))}
 });
 $('#txChips').onclick=e=>{const b=e.target.closest('.chip');if(b){S.txF=b.dataset.f;renderTx()}};
 $('#invChips').onclick=e=>{const b=e.target.closest('.chip');if(b){S.invF=b.dataset.f;renderInv()}};
+$('#rekChips').onclick=e=>{const b=e.target.closest('.chip');if(b){S.rekF=b.dataset.f;renderRek()}};
 $('#uitChips').onclick=e=>{const b=e.target.closest('.chip');if(b){S.uitF=b.dataset.f;renderUit()}};
 $('#txSearch').oninput=e=>{S.q=e.target.value;renderTx()};
 $('#invSearch').oninput=e=>{S.invQ=e.target.value;renderInv()};
@@ -1345,7 +1487,7 @@ function netState(){let el=$('.offline');if(navigator.onLine){if(el)el.remove();
 addEventListener('online',netState);addEventListener('offline',netState);
 /* snelkoppelingen vanaf het beginscherm */
 function shortcut(){const n=new URLSearchParams(location.search).get('nieuw');if(!n||!me)return;history.replaceState(null,'',location.pathname);
-  if(n==='factuur')openEditor('inv');else if(n==='uitgave')openTx(null,'uit');else if(n==='uren')openUren()}
+  if(n==='factuur')openEditor('inv');else if(n==='uitgave')openTx(null,'uit');else if(n==='uren')openUren();else if(n==='rekening')openRek()}
 
 connect();netState();requestAnimationFrame(moveInd);
 })();
