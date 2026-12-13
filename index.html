@@ -337,6 +337,23 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline-color:va
 .pill.zakelijk{background:var(--accent-soft);color:var(--mf)}
 .toast,.update{background:var(--mf-deep)}
 .login-card h1{color:var(--mf)}
+
+/* ===== metallic groen ===== */
+:root{
+  --mf-metal:linear-gradient(135deg,#143021 0%,#24553A 22%,#4C9468 40%,#7CC296 47%,#3C7C54 55%,#1F4A31 75%,#14301F 100%);
+  --mf-metal-soft:linear-gradient(160deg,#1A3D29 0%,#2D6644 35%,#5FA97C 50%,#2B6142 65%,#173623 100%);
+  --mf-shine:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.25),0 6px 16px rgba(22,52,34,.28);
+}
+.hero{background:var(--mf-metal)!important;background-size:100% 100%!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.25),0 14px 30px rgba(22,52,34,.3)}
+.hero::before{background:linear-gradient(115deg,transparent 0 34%,rgba(255,255,255,.15) 34% 40%,transparent 40% 45%,rgba(255,255,255,.08) 45% 48%,transparent 48%),radial-gradient(140% 100% at 0% 0%,rgba(255,255,255,.12),transparent 55%)}
+.hero .strip button{background:rgba(10,30,18,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06)}
+.tabs{background:var(--mf-metal-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.3),0 14px 34px rgba(22,52,34,.38)}
+.tabs .ind{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.iconbtn.plus,.btn:not(.alt):not(.warn),.chip[aria-pressed="true"]{background:var(--mf-metal-soft);box-shadow:var(--mf-shine);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.bigtitle small::before{background:var(--mf-metal)}
+.bigtitle h1{background:linear-gradient(180deg,#2A5E3D 0%,#163422 60%,#0F2618 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{background:linear-gradient(160deg,#EAF6EE,#CFE8D9);color:var(--mf);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.toast,.update{background:var(--mf-metal-soft)}
 </style>
 </head>
 <body>
