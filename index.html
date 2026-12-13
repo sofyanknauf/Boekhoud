@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Boekhouding</title>
-<meta name="theme-color" content="#F1F4F4">
+<meta name="theme-color" content="#F2F2F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -293,6 +293,123 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px soli
 .offline{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:140;background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
 
 @media (max-width:370px){.tabs button{padding:8px 8px 7px}.hero .v{font-size:34px}}
+
+/* ================= Apple-stijl (iOS) ================= */
+:root{
+  --ink:#000;--ink-2:#1C1C1E;--soft:#8A8A8E;--faint:#AEAEB2;--bg:#F2F2F7;--card:#FFFFFF;
+  --line:rgba(60,60,67,.18);--sep:rgba(60,60,67,.2);--fill:rgba(118,118,128,.12);
+  --accent:#007AFF;--accent-soft:rgba(0,122,255,.1);
+  --pos:#248A3D;--pos-soft:rgba(52,199,89,.14);--neg:#FF3B30;--neg-soft:rgba(255,59,48,.1);--warn:#C93400;--warn-soft:rgba(255,149,0,.14);
+  --ios-green:#34C759;--ios-red:#FF3B30;--ios-orange:#FF9500;--ios-blue:#007AFF;--ios-indigo:#5856D6;--ios-teal:#30B0C7;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Instrument Sans",system-ui,sans-serif;font-size:17px;letter-spacing:-.01em;background:var(--bg)}
+.wrap{padding:0 16px 120px}
+/* navigatiebalk */
+.navbar{margin:0 -16px;padding:6px 8px 6px 8px;background:rgba(242,242,247,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.navbar.scrolled{box-shadow:0 .5px 0 var(--sep)}
+.navbar .mini{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.iconbtn{color:var(--accent);width:44px;height:44px;border-radius:10px}
+.iconbtn.plus{background:transparent;color:var(--accent);height:44px;padding:0 10px 0 6px;font-size:17px;font-weight:400;gap:4px}
+.iconbtn.plus svg{width:20px;height:20px}
+.bigtitle{padding:2px 4px 14px}
+.bigtitle h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.2}
+.bigtitle small{font-size:15px;color:var(--soft)}
+/* tabbalk onderaan, zoals in iOS */
+.tabs{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;padding:6px 4px calc(4px + env(safe-area-inset-bottom,0px));background:rgba(249,249,249,.9);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 rgba(0,0,0,.25)}
+.tabs .in{max-width:660px;margin:0 auto;justify-content:space-around}
+.tabs .ind{display:none}
+.tabs button{color:#999;font-size:10px;font-weight:500;padding:2px 6px;border-radius:0;flex:1;letter-spacing:.01em;gap:2px}
+.tabs button svg{width:25px;height:25px}
+.tabs button[aria-current="page"]{color:var(--accent)}
+.badge{top:-2px;left:calc(50% + 6px);background:var(--ios-red);font-size:12px;min-width:18px;height:18px;border-radius:9px}
+/* gesegmenteerde knop */
+.segctl{display:flex;width:100%;background:var(--fill);border-radius:9px;padding:2px;margin:0 0 14px}
+.segctl button{flex:1;border-radius:7px;padding:6px 8px;font-size:13px;font-weight:500;color:var(--ink)}
+.segctl.three button{padding:6px 4px}
+.segctl button[aria-pressed="true"]{background:#fff;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.seg{background:var(--fill);border-radius:9px;padding:2px}
+.seg button{border-radius:7px;padding:7px;font-size:13px;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+/* gegroepeerde lijsten */
+.card,.ins,.detail,.menu,.totals,.line,.bon,.banner,.check,.chan button,.chan a,.aside{border-radius:10px;box-shadow:none}
+.label{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.02em;margin:24px 16px 7px}
+.label button{font-size:15px;color:var(--accent);font-weight:400;text-transform:none;letter-spacing:0}
+.day{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--soft);margin:22px 16px 7px}
+.summary{margin:0 4px 12px;font-size:15px;color:var(--soft)}
+.summary b{color:var(--ink)}
+.trow,.doc,.krow{padding:11px 16px;min-height:44px}
+.trow+.trow::before,.krow+.krow::before{left:61px;border-top:.5px solid var(--sep)}
+.doc+.doc::before{left:16px;border-top:.5px solid var(--sep)}
+.doc::after,.krow::after{width:8px;height:8px;border-right:2px solid #C4C4C7;border-top:2px solid #C4C4C7;border-radius:1px}
+.trow .t,.doc .t,.krow .t{font-size:17px;font-weight:400}
+.trow .s,.doc .s,.krow .s{font-size:15px;color:var(--soft)}
+.trow .amt,.doc .amt{font-size:17px;font-weight:400}
+/* iconen zoals in Instellingen: gekleurd vierkantje met wit symbool */
+.bar,.note .ic,.ins .ic,.menu .ic{width:30px;height:30px;border-radius:7px;color:#fff!important}
+.bar{background:var(--ios-green)}.bar.out{background:var(--ios-red)}
+.note .ic.warn,.ins .ic.r,.menu .ic.r{background:var(--ios-red)!important}
+.note .ic.info{background:var(--ios-orange)}
+.note .ic.ok,.ins .ic.g,.menu .ic.g{background:var(--ios-green)!important}
+.ins .ic.b{background:var(--ios-blue)}
+.note{padding:12px 16px}.note p{font-size:15px}
+.outline{background:var(--accent-soft);color:var(--accent);font-size:15px;padding:6px 14px}
+.menu button{padding:11px 16px;font-size:17px;min-height:44px}
+.menu button+button::before{left:60px;border-top:.5px solid var(--sep)}
+/* kerncijfer */
+.hero{background:#fff!important;background-image:none!important;color:var(--ink);border-radius:12px;padding:18px 18px 14px;animation:rise .5s var(--ease) both!important}
+.hero .k{color:var(--soft);font-size:15px}
+.hero .v{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;font-size:40px;font-weight:700;letter-spacing:-.01em}
+.hero .sub{color:var(--soft);font-size:15px}
+.hero .strip button{background:var(--bg);color:var(--ink);border-radius:10px}
+.hero .strip .k{color:var(--soft);font-size:12px}
+.hero .strip .v{font-size:17px;font-weight:600}
+.aside{border-left:0;padding:14px 16px}
+.aside h3{font-size:17px}
+.aside .r{font-size:15px}
+.aside .r.tot{border-top:.5px solid var(--sep)}
+/* knoppen */
+.btn{border-radius:12px;padding:14px 18px;background:var(--accent);font-size:17px;font-weight:600}
+.btn.alt{background:#fff;color:var(--accent)}
+.btn.warn{background:#fff;color:var(--ios-red)}
+.linkb{color:var(--accent);font-size:inherit;font-weight:400}
+.copy{background:var(--accent-soft);color:var(--accent)}
+/* filters en zoeken */
+.chip{background:var(--fill);color:var(--ink);box-shadow:none;font-size:15px;padding:6px 14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.search{background-color:var(--fill)!important;border-radius:10px;padding:8px 12px 8px 34px;font-size:17px;background-position:10px center!important;box-shadow:none}
+/* formulieren */
+label.f{font-size:13px;color:var(--soft);padding-left:4px}
+label.f input,label.f select,label.f textarea{border-radius:10px;box-shadow:none;font-size:17px;padding:11px 14px}
+label.f input:focus,label.f select:focus,label.f textarea:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.line label.f input,.line label.f select{background-color:var(--bg)}
+.check{font-size:17px}
+.check input,.term input{accent-color:var(--ios-green)}
+.detail{padding:4px 16px}
+.detail .r{font-size:17px;padding:11px 0}
+.detail .r+.r{border-top:.5px solid var(--sep)}
+.totals .g{border-top:.5px solid var(--sep)}
+/* sheets */
+dialog.sheet{background:var(--bg);border-radius:12px 12px 0 0}
+.sh-head{background:rgba(242,242,247,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);padding:10px 12px 10px 20px}
+.sh-head h2{font-size:17px;font-weight:600}
+.sh-head .iconbtn{background:rgba(118,118,128,.16);color:#8A8A8E;width:30px;height:30px}
+.grab{background:#C7C7CC;width:36px;height:5px;border-radius:3px}
+.sh-body{padding:4px 16px 26px}
+.banner{font-size:15px;border-left:0!important}
+.fine{font-size:13px;color:var(--soft)}
+/* overige */
+.pill{background:var(--fill)}.pill.belasting{background:rgba(255,149,0,.15);color:#C93400}.pill.zakelijk{background:var(--accent-soft);color:var(--accent)}
+.due.soon{color:#C93400}.due.late{color:var(--ios-red)}
+.st.betaald,.st.geaccepteerd{color:var(--pos)}
+.toast{background:rgba(30,30,30,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:14px;font-size:15px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.login-card{border-radius:12px;box-shadow:none}
+.login-card h1{font-size:34px;font-weight:700;letter-spacing:.01em}
+.update{border-radius:12px;background:rgba(30,30,30,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.offline{background:rgba(255,149,0,.15);color:#C93400}
+.empty{font-size:15px;color:var(--soft)}
+.menu .ic.r,.menu .ic.g,.ins .ic.r,.ins .ic.g,.ins .ic.b{color:#fff!important}
+.due,.trow .amt,.doc .amt{white-space:nowrap}
+@media (max-width:370px){.hero .v{font-size:34px}.tabs button{padding:2px 2px}}
 </style>
 </head>
 <body>
