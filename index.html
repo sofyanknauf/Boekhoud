@@ -346,6 +346,12 @@ label.f input:focus,label.f select:focus,label.f textarea:focus{outline-color:va
 .bigtitle small::before{background:#163823;box-shadow:none}
 .bar{color:#163823}
 
+/* ===== tabbalk vast onderaan het scherm ===== */
+.tabs{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;box-shadow:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs .in{max-width:660px;margin:0 auto;justify-content:space-around}
+.tabs button{flex:1}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
 /* ===== SF Pro ===== */
 body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif}
 .bigtitle h1,.hero .v{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em}
